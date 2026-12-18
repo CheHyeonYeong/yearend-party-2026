@@ -197,7 +197,7 @@ const TIMELINE = [
   ['13:00', '도착 · 케이크 · 자기소개'],
   ['13:30', '모루인형 만들기 (바리 님)'],
   ['14:30', '밸런스 게임 · 미니 어워즈'],
-  ['15:30', '경품 퀴즈 · 경품 증정'],
+  ['15:30', '퀴즈'],
   ['16:15', '1:1 선물 교환 · 자유 토크'],
   ['17:30', '단체 사진 · 정리']
 ];
@@ -447,7 +447,7 @@ function vQuiz() {
   const cur = data.state.quiz;
   if (cur < 0) {
     return `<section class="sec">
-      <div class="sec-head"><h2>경품 퀴즈</h2><span class="num">${QUIZ.length}문제</span></div>
+      <div class="sec-head"><h2>퀴즈</h2><span class="num">${QUIZ.length}문제</span></div>
       <div class="empty">진행자가 문제를 열면 시작해요</div>
       ${me.host ? `<button class="btn primary" onclick="act('quizGo',{index:0})">1번 열기</button>` : ''}
     </section>`;
@@ -455,7 +455,7 @@ function vQuiz() {
   const q = QUIZ[cur], k = 'quiz:' + cur, mine = data.mine[k], n = data.voters[k] || 0;
   const revealed = !!data.state.quizRevealed[cur], ans = data.quizAns[cur], t = data.tally[k] || {};
   return `<section class="sec">
-    <div class="sec-head"><h2>경품 퀴즈</h2><span class="num">${cur + 1}/${QUIZ.length} · ${n}명 답함</span></div>
+    <div class="sec-head"><h2>퀴즈</h2><span class="num">${cur + 1}/${QUIZ.length} · ${n}명 답함</span></div>
     <div class="q-cat">${esc(q.cat)}</div>
     <div class="q-text">${esc(q.q)}</div>
     <div class="opts">
