@@ -60,7 +60,7 @@ function newCode_() {
 }
 
 function emptyState_() {
-  return { quiz: -1, quizRevealed: {}, awardRevealed: {} };
+  return { quiz: -1, bal: 0, quizRevealed: {}, awardRevealed: {} };
 }
 
 // ---------- HTTP ----------
@@ -80,6 +80,7 @@ function doPost(e) {
     if (!me.host) return json_({ ok: false, error: '진행자만 할 수 있어요' });
     if (a === 'score') return json_(withLock_(function () { return score_(req.name, req.delta); }, me));
     if (a === 'intro') return json_(withLock_(function () { return intro_(req.name); }, me));
+    if (a === 'balGo') return json_(withLock_(function () { return balGo_(req.index); }, me));
     if (a === 'quizGo') return json_(withLock_(function () { return quizGo_(req.index); }, me));
     if (a === 'quizReveal') return json_(withLock_(function () { return quizReveal_(); }, me));
     if (a === 'awardReveal') return json_(withLock_(function () { return awardReveal_(req.id); }, me));
@@ -221,7 +222,8 @@ function score_(name, delta) {
   var row = memberRow_(String(name));
   if (row < 0) return { ok: false, error: '없는 사람' };
   var cell = sheet_('members').getRange(row, 4);
-  cell.setValue((Number(cell.getValue()) || 0) + (Number(delta) > 0 ? 1 : -1));
+  if (Number(delta) !== 1) return { ok: false, error: '점수는 +1만 돼요' };
+  cell.setValue((Number(cell.getValue()) || 0) + 1);
   return {};
 }
 
@@ -242,6 +244,15 @@ function quizGo_(index) {
   var i = Number(index);
   if (isNaN(i) || i !== Math.floor(i) || i < -1 || i >= QUIZ_ANSWERS.length) return { ok: false, error: '없는 문제' };
   st.quiz = i;
+  saveState_(st);
+  return {};
+}
+
+function balGo_(index) {
+  var st = snapshot_().state;
+  var i = Number(index);
+  if (isNaN(i) || i !== Math.floor(i) || i < 0 || i >= BALANCE_COUNT) return { ok: false, error: '없는 문제' };
+  st.bal = i;
   saveState_(st);
   return {};
 }

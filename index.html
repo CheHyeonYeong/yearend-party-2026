@@ -50,9 +50,8 @@
   .sc .v { font-size: 22px; font-weight: 900; color: var(--gold); line-height: 1.2; font-variant-numeric: tabular-nums; }
   .sc.lead { outline: 1.5px solid var(--gold); }
   .sc.lead::before { content: "👑"; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 12px; }
-  .sc .pm { display: flex; gap: 3px; margin-top: 4px; }
-  .sc .pm button { flex: 1; border-radius: 6px; padding: 4px 0; font-weight: 800; font-size: 13px; }
-  .plus { background: var(--red); } .minus { background: #2c1519; color: var(--mute); }
+  button.sc { width: 100%; }
+  button.sc:active { transform: scale(.94); background: rgba(225,29,72,.35); }
 
   /* 탭 */
   .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; position: sticky; top: 0; z-index: 5;
@@ -264,6 +263,8 @@ function applyLocal(action, x) {
     if (m) m.intro = !m.intro;
   } else if (action === 'quizGo') {
     st.quiz = x.index;
+  } else if (action === 'balGo') {
+    st.bal = x.index;
   } else if (action === 'awardReveal') {
     st.awardRevealed[x.id] = true;
   }
@@ -323,14 +324,13 @@ function render() {
     </header>
 
     <section class="card">
-      <div class="head"><h2>🏆 경품 점수판</h2><small>${me.host ? '+ / − 로 점수 주기' : '퀴즈 정답 맞히면 +1'}</small></div>
+      <div class="head"><h2>🏆 경품 점수판</h2><small>${me.host ? '이름 탭하면 +1' : '퀴즈 정답 맞히면 +1'}</small></div>
       <div class="scores">
         ${data.members.map(m => `
-          <div class="sc ${top > 0 && m.score === top ? 'lead' : ''}">
+          <${me.host ? 'button' : 'div'} class="sc ${top > 0 && m.score === top ? 'lead' : ''}" ${me.host ? `onclick="act('score',{name:${jsq(m.name)},delta:1})"` : ''}>
             <div class="n">${esc(m.name)}</div>
             <div class="v">${m.score}</div>
-            ${me.host ? `<div class="pm"><button class="plus" onclick="act('score',{name:${jsq(m.name)},delta:1})">+</button><button class="minus" onclick="act('score',{name:${jsq(m.name)},delta:-1})">−</button></div>` : ''}
-          </div>`).join('')}
+          </${me.host ? 'button' : 'div'}>`).join('')}
       </div>
     </section>
 
@@ -365,21 +365,27 @@ function vIntro() {
 }
 
 function vBal() {
-  return `<div class="card">
-    <div class="head"><h2>⚖️ 밸런스 게임</h2><small>고르면 바로 집계 · 다시 누르면 바꾸기</small></div>
-    ${BALANCE.map(([a, b], i) => {
-      const k = 'bal:' + i, t = data.tally[k] || {}, n = data.voters[k] || 0, mine = data.mine[k];
-      const opt = (key, label) => {
-        const c = t[key] || { n: 0, who: [] }, pct = n ? Math.round(c.n / n * 100) : 0;
-        return `<button class="opt ${mine === key ? 'mine' : ''}" onclick="act('vote',{key:'${k}',choice:'${key}'})">
-          <span class="bar" style="width:${mine ? pct : 0}%"></span>
-          <span>${esc(label)}</span>
-          <span class="cnt">${mine ? `${c.n}명 ${pct}% ${c.who.length ? '· ' + c.who.map(esc).join(', ') : ''}` : '&nbsp;'}</span>
-        </button>`;
-      };
-      return `<div class="item"><div class="s">Q${i + 1}</div><div class="ab">${opt('a', a)}${opt('b', b)}</div>
-        <div class="meta"><span>${mine ? '' : '골라야 결과가 보여요'}</span><span>${n} / 7명 투표</span></div></div>`;
-    }).join('')}
+  // 진행자가 넘기는 현재 문제 하나만 보여준다
+  const i = Math.min(Math.max(data.state.bal || 0, 0), BALANCE.length - 1);
+  const [a, b] = BALANCE[i];
+  const k = 'bal:' + i, t = data.tally[k] || {}, n = data.voters[k] || 0, mine = data.mine[k];
+  const opt = (key, label) => {
+    const c = t[key] || { n: 0, who: [] }, pct = n ? Math.round(c.n / n * 100) : 0;
+    return `<button class="opt ${mine === key ? 'mine' : ''}" onclick="act('vote',{key:'${k}',choice:'${key}'})" style="padding:20px 12px;font-size:16px">
+      <span class="bar" style="width:${mine ? pct : 0}%"></span>
+      <span>${esc(label)}</span>
+      <span class="cnt">${mine ? `${c.n}명 ${pct}% ${c.who.length ? '· ' + c.who.map(esc).join(', ') : ''}` : '&nbsp;'}</span>
+    </button>`;
+  };
+  return `<div class="card quiz">
+    <div class="head"><h2>⚖️ ${i + 1} / ${BALANCE.length}</h2><small>${n} / 7명 투표</small></div>
+    <div class="qq">${esc(a)}<br><span style="color:var(--gold);font-size:14px">vs</span><br>${esc(b)}</div>
+    <div class="ab">${opt('a', a)}${opt('b', b)}</div>
+    <div class="meta" style="justify-content:center">${mine ? '다시 누르면 바꿀 수 있어요' : '골라야 결과가 보여요'}</div>
+    ${me.host ? `<div class="host">
+      <button onclick="act('balGo',{index:${i - 1}})" ${i <= 0 ? 'disabled' : ''}>◀ 이전</button>
+      <button class="go" onclick="act('balGo',{index:${i + 1}})" ${i >= BALANCE.length - 1 ? 'disabled' : ''}>다음 ▶</button>
+    </div>` : ''}
   </div>`;
 }
 
