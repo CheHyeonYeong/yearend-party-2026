@@ -1,0 +1,10 @@
+{
+  "name": "yearend-party-2026",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "durable_objects": {
+    "bindings": [{ "name": "PARTY", "class_name": "Party" }]
+  },
+  // SQLite 저장소를 쓰는 Durable Object (무료 플랜 가능)
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Party"] }]
+}

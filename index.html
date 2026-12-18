@@ -149,8 +149,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// 배포한 Apps Script 웹앱 주소
-const API = 'https://script.google.com/macros/s/AKfycbxyQpSaQckeys4JLNfaB13UFakl2H0Tm50VZrvKXrto3jYs6kNzTMiyt31M0cYO7Ks/exec';
+// Cloudflare Worker (Durable Object) WebSocket 주소. ?ws=... 로 바꿔 끼울 수 있다 (로컬 테스트용)
+const WS_URL = new URLSearchParams(location.search).get('ws') || 'wss://yearend-party-2026.chehyeonyeong.workers.dev/ws';
 
 const AWARDS = [
   { id: 'a1', name: '올해 가장 고생했상', sub: '불굴의 멘탈' },
@@ -205,82 +205,47 @@ const TABS = [['intro', '자기소개'], ['bal', '밸런스'], ['award', '어워
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
 // ---------- 상태 ----------
-let code = null, me = null, data = null, online = true, busy = 0, actSeq = 0;
+let name = localStorage.getItem('name'), me = null, data = null, online = false;
+let ws = null, closedByMe = false, pending = 0, latest = null, nextId = 1;
 let tab = localStorage.getItem('tab') || 'intro';
 if (!TABS.some(([k]) => k === tab)) tab = 'intro';
 
-(function readCode() {
-  const m = location.hash.match(/c=([a-z0-9]+)/i);
-  if (m) {
-    localStorage.setItem('code', m[1].toLowerCase());
-    history.replaceState(null, '', location.pathname); // 주소창에서 코드 지우기
-  }
-  code = localStorage.getItem('code');
-})();
-
-async function api(action, extra = {}) {
-  const res = await fetch(API, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // preflight 없이 보내려고 text/plain
-    body: JSON.stringify({ code, action, ...extra })
-  });
-  return res.json();
+// 서버가 버튼 하나 처리할 때마다 모두에게 새 화면 데이터를 보낸다.
+// 내 버튼이 처리되기 전에 온 데이터는 잠깐 들고만 있다가, 마지막 확인(ack)이 오면 반영한다 (화면이 앞뒤로 튀지 않게).
+function connect() {
+  if (!name) return;
+  closedByMe = false;
+  const sock = ws = new WebSocket(WS_URL);
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'hello', name }));
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'me') { me = m.me; online = true; pending = 0; latest = null; localStorage.setItem('name', name); }
+    else if (m.t === 'denied') { logout(m.error); }
+    else if (m.t === 'pong') {}
+    else if (m.t === 'state') {
+      if (pending > 0) latest = m.data;
+      else { data = m.data; render(); }
+    } else if (m.t === 'ack') {
+      pending = Math.max(0, pending - 1);
+      if (!m.ok) { toast(m.error || '실패했어요'); ws.send(JSON.stringify({ t: 'hello', name })); } // 서버 상태로 되돌리기
+      if (m.winners) toast(m.winners.length ? `정답 +1 · ${m.winners.join(', ')}` : '정답자 없음');
+      if (!pending && latest) { data = latest; latest = null; render(); }
+    }
+  };
+  ws.onclose = () => {
+    if (sock !== ws) return; // 이미 새 연결로 갈아탔다
+    online = false;
+    if (me) render();
+    if (!closedByMe) setTimeout(connect, 1000); // 끊기면 1초 뒤 다시 붙는다
+  };
 }
 
-let polling = false;
-async function refresh() {
-  if (!code || busy || polling) return; // 새로고침이 겹치면 늦게 온 옛 응답이 새 화면을 덮을 수 있다
-  polling = true;
-  const seq = actSeq;
-  try {
-    const r = await api('state');
-    online = true;
-    // 요청 도중에 버튼을 눌렀다면 이 응답은 옛 상태라 버린다
-    if (busy || seq !== actSeq) return;
-    if (!r.ok) { if (r.error === '모르는 코드예요') logout('없는 닉네임이에요'); return; }
-    me = r.me; data = r.data; render();
-  } catch (e) { online = false; render(); }
-  finally { polling = false; }
-}
-
-// 누르면 화면부터 바로 바꾸고(낙관적 갱신) 서버 저장은 뒤에서 한 번에 하나씩 보낸다.
-// 기다리는 동안 연달아 누른 건 묶는다: 넘기기는 마지막 것만, 같은 사람 점수는 더해서, 같은 항목 투표는 마지막 선택만.
-const NAV = ['stepGo', 'balGo', 'quizGo'];
-let pending = [], sending = false;
 function act(action, extra = {}) {
+  if (!ws || ws.readyState !== 1) { toast('다시 연결하는 중이에요'); return; }
   applyLocal(action, extra);
   render();
-  actSeq++;
-  const last = pending[pending.length - 1];
-  if (last && last.action === action && NAV.includes(action)) last.extra = extra;
-  else if (last && last.action === 'score' && action === 'score' && last.extra.name === extra.name && last.extra.delta < 20) last.extra.delta += 1;
-  else if (action === 'vote' && pending.some(p => p.action === 'vote' && p.extra.key === extra.key)) pending.find(p => p.action === 'vote' && p.extra.key === extra.key).extra = extra;
-  else pending.push({ action, extra: { ...extra } });
-  busy = pending.length + (sending ? 1 : 0);
-  if (!sending) flush();
-}
-
-async function flush() {
-  sending = true;
-  let failed = false;
-  while (pending.length) {
-    const { action, extra } = pending.shift();
-    busy = pending.length + 1;
-    try {
-      const r = await api(action, extra);
-      if (!r.ok) { toast(r.error || '실패했어요'); failed = true; }
-      if (r.winners) toast(r.winners.length ? `정답 +1 · ${r.winners.join(', ')}` : '정답자 없음');
-      // 더 보낼 게 없을 때만 서버 상태로 맞춘다 (중간 응답이 낙관적 화면을 덮지 않게)
-      if (r.data && !pending.length && !failed) { data = r.data; me = r.me; }
-    } catch (e) {
-      toast('저장 안 됨. 다시 눌러주세요');
-      failed = true;
-    }
-  }
-  sending = false;
-  busy = 0;
-  render();
-  if (failed) refresh(); // 실패하면 서버 상태로 되돌린다
+  pending++;
+  ws.send(JSON.stringify({ t: 'act', id: nextId++, action, ...extra }));
 }
 
 function applyLocal(action, x) {
@@ -318,7 +283,9 @@ function applyLocal(action, x) {
 }
 
 function logout(msg) {
-  localStorage.removeItem('code'); code = null; me = null; data = null;
+  closedByMe = true;
+  if (ws) ws.close();
+  localStorage.removeItem('name'); name = null; me = null; data = null;
   renderGate(msg);
 }
 
@@ -347,13 +314,11 @@ function renderGate(msg) {
   i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) enter(); }); // 한글 조합 중 Enter 무시
 }
 
-async function enter() {
+function enter() {
   const v = document.getElementById('codeIn').value.trim();
   if (!v) return;
-  code = v;
-  const r = await api('state').catch(() => null);
-  if (r && r.ok) { localStorage.setItem('code', v); me = r.me; data = r.data; render(); }
-  else { code = null; renderGate(r ? '없는 닉네임이에요' : '연결 실패'); }
+  name = v;
+  connect();
 }
 
 const stepIndex = () => Math.min(Math.max(data.state.step || 0, 0), TIMELINE.length - 1);
@@ -514,9 +479,12 @@ function vStep() {
 }
 
 // ---------- 시작 ----------
-if (code) refresh(); else renderGate();
-setInterval(() => { if (!document.hidden) refresh(); }, 1500);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+localStorage.removeItem('code'); // 구글 시트 시절 저장값
+if (name) connect(); else renderGate();
+setInterval(() => { if (ws && ws.readyState === 1) ws.send('{"t":"ping"}'); }, 25000); // 폰에서 연결이 조용히 끊기지 않게
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && name && (!ws || ws.readyState > 1)) connect();
+});
 </script>
 </body>
 </html>
