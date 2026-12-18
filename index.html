@@ -214,17 +214,59 @@ async function refresh() {
   } catch (e) { online = false; render(); }
 }
 
-async function act(action, extra) {
+// 누르면 화면부터 바로 바꾸고(낙관적 갱신) 서버 저장은 뒤에서 순서대로 보낸다
+let queue = Promise.resolve();
+function act(action, extra = {}) {
+  applyLocal(action, extra);
+  render();
   busy++;
   const seq = ++actSeq;
-  try {
-    const r = await api(action, extra);
-    if (!r.ok) toast(r.error || '실패했어요');
-    if (r.data && seq === actSeq) { data = r.data; me = r.me; }
-    if (r.winners) toast(r.winners.length ? `🎉 정답자 +1점: ${r.winners.join(', ')}` : '정답자가 없어요 😇');
-  } catch (e) { toast('연결이 불안정해요. 다시 눌러주세요'); }
-  busy--;
-  render();
+  queue = queue.then(async () => {
+    try {
+      const r = await api(action, extra);
+      if (!r.ok) { toast(r.error || '실패했어요'); actSeq++; } // 실패하면 서버 상태로 되돌린다
+      if (r.winners) toast(r.winners.length ? `🎉 정답자 +1점: ${r.winners.join(', ')}` : '정답자가 없어요 😇');
+      // 대기 중인 요청이 더 없을 때만 서버 상태로 맞춘다 (중간 응답이 낙관적 화면을 덮지 않게)
+      if (r.data && busy === 1 && (seq === actSeq || !r.ok)) { data = r.data; me = r.me; }
+    } catch (e) {
+      toast('저장이 안 됐어요. 다시 눌러주세요');
+      actSeq++;
+    } finally {
+      busy--;
+      render();
+      if (!busy && seq !== actSeq) refresh();
+    }
+  });
+}
+
+function applyLocal(action, x) {
+  if (!data) return;
+  const st = data.state;
+  if (action === 'vote') {
+    const prev = data.mine[x.key];
+    if (prev === x.choice) return;
+    data.mine[x.key] = x.choice;
+    if (prev === undefined) data.voters[x.key] = (data.voters[x.key] || 0) + 1;
+    const visible = x.key.startsWith('bal:') || me.host;
+    if (!visible) return;
+    const t = data.tally[x.key] = data.tally[x.key] || {};
+    if (prev !== undefined && t[prev]) {
+      t[prev].n--; t[prev].who = t[prev].who.filter(n => n !== me.name);
+      if (t[prev].n <= 0) delete t[prev];
+    }
+    const c = t[x.choice] = t[x.choice] || { n: 0, who: [] };
+    c.n++; c.who.push(me.name);
+  } else if (action === 'score') {
+    const m = data.members.find(m => m.name === x.name);
+    if (m) m.score += x.delta > 0 ? 1 : -1;
+  } else if (action === 'intro') {
+    const m = data.members.find(m => m.name === x.name);
+    if (m) m.intro = !m.intro;
+  } else if (action === 'quizGo') {
+    st.quiz = x.index;
+  } else if (action === 'awardReveal') {
+    st.awardRevealed[x.id] = true;
+  }
 }
 
 function logout(msg) {
