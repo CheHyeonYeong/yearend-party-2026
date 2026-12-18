@@ -4,119 +4,144 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>이력서방 연말 모임 진행판</title>
+<meta name="theme-color" content="#0b0b0b">
+<title>이력서방 연말 모임</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
-    --bg: #0b0607; --card: #1a0d10; --card2: #241216; --line: #3a1b21;
-    --red: #e11d48; --red2: #9f1239; --gold: #f5c76b; --gold2: #b8862f;
-    --text: #f6ecec; --mute: #b9a3a6;
+    --bg: #0b0b0b;
+    --surface: #141414;
+    --surface-2: #1c1c1c;
+    --line: #262626;
+    --line-strong: #3a3a3a;
+    --ink: #f2f2f2;
+    --ink-soft: #8a8a8a;
+    --ink-faint: #5c5c5c;
+    --red: #c62828;
+    --red-strong: #a51f1f;
+    --red-soft: #2a1414;
+    --positive: #3f9b6a;
+    --positive-soft: #13241a;
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); }
   body {
     font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
-    background: radial-gradient(ellipse 80% 50% at 50% -10%, #5c0d1c 0%, transparent 70%), var(--bg);
-    min-height: 100vh; padding-bottom: 60px;
+    font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+    padding-bottom: 48px;
   }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 12px 12px 0; }
-  button { font: inherit; color: inherit; cursor: pointer; border: 0; }
-  button:disabled { cursor: default; opacity: .55; }
+  b, strong { font-weight: 600; }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; text-align: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 16px; display: grid; gap: 20px; }
 
-  /* 커튼 헤더 */
-  .curtain {
-    border-radius: 18px; padding: 22px 16px 26px; text-align: center; position: relative; overflow: hidden;
-    background: repeating-linear-gradient(90deg, #7f0f24 0 18px, #a3132f 18px 30px, #7f0f24 30px 40px);
-    box-shadow: inset 0 -30px 40px rgba(0,0,0,.45), 0 10px 30px rgba(225,29,72,.25);
-  }
-  .curtain .date { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .12em; }
-  .curtain h1 { margin: 6px 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -.02em; text-shadow: 0 2px 0 rgba(0,0,0,.4); }
-  .curtain h1 em { font-style: normal; color: var(--gold); }
-  .curtain .sub { font-size: 12px; color: #ffd9de; }
-  .me { margin-top: 10px; display: inline-flex; gap: 6px; align-items: center; background: rgba(0,0,0,.35); padding: 5px 12px; border-radius: 999px; font-size: 13px; }
-  .me b { color: var(--gold); }
-  .badge { font-size: 10px; background: var(--gold); color: #3b1a00; padding: 2px 6px; border-radius: 6px; font-weight: 800; }
-
-  .card { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 12px; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
-  .head h2 { margin: 0; font-size: 17px; font-weight: 800; }
-  .head small { color: var(--mute); font-size: 11px; }
+  /* 헤더 */
+  .top { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; padding: 24px 0 0; }
+  .top .meta { color: var(--ink-soft); font-size: 13px; }
+  .top h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .who { display: flex; gap: 6px; align-items: center; font-size: 14px; color: var(--ink-soft); }
+  .who b { color: var(--ink); }
+  .tag { font-size: 12px; font-weight: 600; color: var(--red); border: 1px solid var(--red); border-radius: 6px; padding: 0 6px; line-height: 20px; }
+  .now-strip { display: grid; grid-template-columns: auto 1fr; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+  .now-strip .k { color: var(--red); font-weight: 600; font-size: 13px; }
+  .off { width: 6px; height: 6px; border-radius: 50%; background: var(--red); display: inline-block; }
 
   /* 점수판 */
-  .scores { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
-  .sc { background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 2px 6px; text-align: center; position: relative; }
-  .sc .n { font-size: 11px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .sc .v { font-size: 22px; font-weight: 900; color: var(--gold); line-height: 1.2; font-variant-numeric: tabular-nums; }
-  .sc.lead { outline: 1.5px solid var(--gold); }
-  .sc.lead::before { content: "👑"; position: absolute; top: -9px; left: 50%; transform: translateX(-50%); font-size: 12px; }
-  button.sc { width: 100%; }
-  button.sc:active { transform: scale(.94); background: rgba(225,29,72,.35); }
+  .scores { display: grid; grid-template-columns: repeat(7, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .sc { display: grid; gap: 2px; justify-items: center; padding: 10px 0 12px; border-top: 2px solid transparent; }
+  .sc:not(:last-child) { border-right: 1px solid var(--line); }
+  .sc .n { font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; padding: 0 2px; }
+  .sc .v { font-size: 22px; font-weight: 600; }
+  .sc.lead { border-top-color: var(--red); }
+  .sc.lead .v { color: var(--red); }
+  button.sc:active { background: var(--surface-2); }
 
-  /* 탭 */
-  .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; position: sticky; top: 0; z-index: 5;
-    background: rgba(11,6,7,.92); backdrop-filter: blur(6px); padding: 8px 0; margin-top: 8px; }
-  .tabs button { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 0; font-size: 13px; font-weight: 700; }
-  .tabs button span { display: block; font-size: 16px; }
-  .tabs button.on { background: linear-gradient(180deg, var(--gold), var(--gold2)); color: #2b1300; border-color: transparent; }
+  /* 탭 (밑줄형) */
+  .tabs { display: grid; grid-template-columns: repeat(5, 1fr); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; background: var(--bg); }
+  .tabs button { text-align: center; padding: 12px 0 10px; font-size: 15px; font-weight: 500; color: var(--ink-soft); position: relative; }
+  .tabs button.on { color: var(--ink); font-weight: 600; }
+  .tabs button.on::after { content: ""; position: absolute; left: 12%; right: 12%; bottom: -1px; height: 2px; background: var(--ink); }
 
-  .q { display: flex; gap: 10px; align-items: center; background: rgba(0,0,0,.28); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 6px; font-weight: 600; font-size: 14px; }
-  .q i { font-style: normal; color: var(--gold); font-weight: 900; font-family: Georgia, serif; }
-  .chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 10px; }
-  .chip { background: #170a0d; border: 1px solid var(--line); border-radius: 10px; padding: 6px 0; font-size: 12px; font-weight: 700; text-align: center; }
-  .chip.on { background: #14532d; border-color: #22c55e; }
+  .sec { display: grid; gap: 12px; }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-head h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+  .sec-head span { color: var(--ink-soft); font-size: 13px; }
 
-  /* 투표 공통 */
-  .item { background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; }
-  .item .t { font-weight: 800; font-size: 15px; }
-  .item .s { color: var(--mute); font-size: 12px; margin-top: 2px; }
-  .item .meta { color: var(--mute); font-size: 11px; margin-top: 8px; display: flex; justify-content: space-between; gap: 8px; }
-  .ab { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
-  .opt { position: relative; overflow: hidden; background: #170a0d; border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 10px; text-align: left; font-size: 14px; font-weight: 700; line-height: 1.3; }
-  .opt .bar { position: absolute; inset: 0 auto 0 0; background: rgba(225,29,72,.22); transition: width .4s; z-index: 0; }
-  .opt > *:not(.bar) { position: relative; z-index: 1; }
-  .opt .cnt { display: block; font-size: 11px; color: var(--mute); font-weight: 600; margin-top: 4px; }
-  .opt.mine { border-color: var(--gold); }
-  .opt.right { border-color: #22c55e; background: #0f2a1a; }
-  .opt.wrong.mine { border-color: #ef4444; }
-  .people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 10px; }
-  .people .opt { text-align: center; padding: 10px 4px; font-size: 13px; }
+  .list { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  .row { display: grid; grid-template-columns: 28px 1fr; gap: 8px; padding: 12px 14px; }
+  .row:not(:last-child) { border-bottom: 1px solid var(--line); }
+  .row i { font-style: normal; color: var(--ink-faint); }
 
-  .quiz { text-align: center; }
-  .quiz .cat { display: inline-block; font-size: 11px; color: var(--gold); border: 1px solid var(--gold2); padding: 2px 8px; border-radius: 999px; }
-  .quiz .qq { font-size: 19px; font-weight: 800; margin: 12px 4px; line-height: 1.4; }
-  .quiz .ab { text-align: left; }
-  .ex { background: rgba(34,197,94,.1); border: 1px solid #166534; border-radius: 10px; padding: 10px; font-size: 13px; margin-top: 10px; text-align: left; }
-  .host { display: flex; gap: 6px; margin-top: 12px; }
-  .host button { flex: 1; background: #2c1519; border: 1px solid var(--line); border-radius: 10px; padding: 10px 0; font-size: 13px; font-weight: 700; }
-  .host button.go { background: var(--red); border-color: var(--red); }
-  .host button.gold { background: linear-gradient(180deg, var(--gold), var(--gold2)); color: #2b1300; border: 0; }
-  .empty { color: var(--mute); text-align: center; padding: 24px 0; font-size: 14px; }
+  .chips { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .chip { display: flex; justify-content: center; align-items: center; gap: 3px; height: 34px; border: 1px solid var(--line); border-radius: 6px; font-size: 13px; color: var(--ink-soft); }
+  .chip.on { color: var(--ink); border-color: var(--line-strong); background: var(--surface-2); }
+  .chip svg { width: 13px; height: 13px; }
 
-  .rank { margin-top: 10px; }
-  .rank div { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 8px; font-size: 14px; }
-  .rank div:first-child { background: linear-gradient(90deg, rgba(245,199,107,.25), transparent); font-weight: 800; font-size: 16px; }
+  /* 선택지 */
+  .opts { display: grid; gap: 8px; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opt { position: relative; overflow: hidden; display: grid; gap: 4px; border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--surface); font-weight: 500; }
+  .opt .fill { position: absolute; inset: 0 auto 0 0; background: var(--surface-2); z-index: 0; transition: width .3s; }
+  .opt > :not(.fill) { position: relative; z-index: 1; }
+  .opt .sub { font-size: 13px; color: var(--ink-soft); font-weight: 400; }
+  .opt.mine { border-color: var(--red); background: var(--red-soft); }
+  .opt.mine .fill { background: #3a1919; }
+  .opt.right { border-color: var(--positive); background: var(--positive-soft); }
+  .opt:disabled { cursor: default; }
+  .big { padding: 22px 14px; font-size: 16px; }
 
-  /* 타임라인 */
-  .tl { display: flex; gap: 12px; align-items: center; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-top: 6px; }
-  .tl .tm { color: var(--gold); font-weight: 800; font-family: Georgia, serif; font-size: 15px; min-width: 46px; }
-  .tl .tm small { display: block; font-size: 10px; color: var(--mute); font-family: inherit; }
-  .tl .tt { flex: 1; font-size: 14px; font-weight: 600; }
-  .tl.now { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold) inset; }
-  .tl .nowb { background: var(--red); font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 800; }
-  .tl.done { opacity: .45; }
+  .people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .people .opt { padding: 10px 4px; text-align: center; font-size: 14px; }
 
-  .foot { text-align: center; color: var(--mute); font-size: 11px; margin-top: 18px; }
-  .foot button { margin-top: 8px; background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; color: var(--mute); font-size: 12px; }
-  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #2c1519; border: 1px solid var(--red); padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; }
+  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 12px; }
+  .card .t { font-size: 16px; font-weight: 600; }
+  .card .s { font-size: 13px; color: var(--ink-soft); margin-top: -10px; }
+  .foot { display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 13px; }
+
+  .q-cat { font-size: 13px; color: var(--ink-soft); }
+  .q-text { font-size: 19px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.45; margin-top: -8px; }
+  .vs { color: var(--ink-faint); font-weight: 400; padding: 0 4px; }
+  .ex { border-left: 2px solid var(--positive); padding: 2px 0 2px 10px; font-size: 14px; color: var(--ink-soft); }
+
+  .ctl { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .btn { height: 44px; border-radius: 8px; border: 1px solid var(--line-strong); text-align: center; font-weight: 600; font-size: 15px; }
+  .btn:active { background: var(--surface-2); }
+  .btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.primary:active { background: var(--red-strong); }
+  .btn:disabled { color: var(--ink-faint); border-color: var(--line); background: none; cursor: default; }
+
+  .rank { display: grid; }
+  .rank div { display: grid; grid-template-columns: 1fr auto; padding: 8px 0; font-size: 14px; color: var(--ink-soft); }
+  .rank div:not(:last-child) { border-bottom: 1px solid var(--line); }
+  .rank div.win { color: var(--ink); font-weight: 600; font-size: 16px; }
+  .rank div.win span:first-child::before { content: "1위 "; color: var(--red); }
+
+  .empty { border: 1px dashed var(--line-strong); border-radius: 12px; padding: 48px 16px; text-align: center; color: var(--ink-soft); font-size: 14px; }
+
+  /* 진행 순서 */
+  .step { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 12px 14px; width: 100%; border-left: 2px solid transparent; }
+  .step:not(:last-child) { border-bottom: 1px solid var(--line); }
+  .step .tm { color: var(--ink-soft); font-size: 14px; }
+  .step.done { color: var(--ink-faint); }
+  .step.done .tm { color: var(--ink-faint); }
+  .step.cur { border-left-color: var(--red); background: var(--surface); }
+  .step.cur .k { color: var(--red); font-size: 13px; font-weight: 600; }
+  button.step:active { background: var(--surface-2); }
+
+  .reset { justify-self: center; color: var(--ink-faint); font-size: 13px; padding: 8px; }
+
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface-2); border: 1px solid var(--line-strong); padding: 10px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 20; white-space: nowrap; }
   .toast.show { opacity: 1; }
-  .sync { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #22c55e; margin-right: 4px; vertical-align: middle; }
-  .sync.off { background: #ef4444; }
 
-  .gate { max-width: 360px; margin: 18vh auto 0; text-align: center; padding: 0 20px; }
-  .gate input { width: 100%; margin-top: 16px; background: var(--card); border: 1px solid var(--line); color: var(--text); border-radius: 12px; padding: 14px; font-size: 18px; text-align: center; letter-spacing: .2em; }
-  .gate button { width: 100%; margin-top: 8px; background: var(--red); border-radius: 12px; padding: 14px; font-weight: 800; }
-  @media (max-width: 380px) { .sc .v { font-size: 18px; } .chip { font-size: 10px; } }
+  .gate { max-width: 320px; margin: 22vh auto 0; padding: 0 16px; display: grid; gap: 10px; }
+  .gate .meta { color: var(--ink-soft); font-size: 13px; }
+  .gate h1 { margin: 0 0 14px; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+  .gate input { height: 48px; background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink); border-radius: 8px; padding: 0 14px; font: inherit; font-size: 16px; outline: none; }
+  .gate input:focus { border-color: var(--ink-soft); }
+  .gate .err { color: #e57373; font-size: 13px; }
+
+  @media (max-width: 380px) { .sc .v { font-size: 18px; } .chip { font-size: 11px; } .tabs button { font-size: 14px; } }
 </style>
 </head>
 <body>
@@ -134,7 +159,7 @@ const AWARDS = [
   { id: 'a4', name: '2027년 제일 먼저 대박 날 상', sub: '선택은 내가 아니라 운명' },
   { id: 'a5', name: '베스트 드레서상', sub: '오늘의 드레스코드 RED & BLACK' }
 ];
-const INTRO = ['닉네임 / 요즘 근황 한 줄', '2026년 내가 가장 잘한 일 1가지', '올해 가장 어이없었거나 웃겼던 썰', '2027년 딱 하나만 이룬다면?', '오늘 내 룩 포인트 (레드&블랙 드레스코드)'];
+const INTRO = ['닉네임 / 요즘 근황 한 줄', '2026년 내가 가장 잘한 일 1가지', '올해 가장 어이없었거나 웃겼던 썰', '2027년 딱 하나만 이룬다면?', '오늘 내 룩 포인트'];
 const BALANCE = [
   ['연봉 1천만 원 인상', '주 4일제 고정 (월급은 그대로)'],
   ['사수 없는 스타트업', '빌런 사수 있는 대기업'],
@@ -167,15 +192,17 @@ const QUIZ = [
   { cat: 'IT 상식', q: '구글(Google) 검색 엔진의 원래 이름은?', opts: ['BackRub', 'PageRank', 'Alphabet', 'Googol'] },
   { cat: 'IT 상식', q: 'HTTP 상태 코드 404는 무슨 뜻일까요?', opts: ['권한 없음', '찾을 수 없음', '서버 오류', '요청 성공'] }
 ];
+// Code.gs의 STEP_COUNT와 칸 수 같음
 const TIMELINE = [
-  [780, 810, '13:00', '–13:30', '도착 · 케이크 오픈 · 아이스브레이킹 자기소개'],
-  [810, 870, '13:30', '–14:30', '모루인형 만들기 (바리 님) & 수다'],
-  [870, 930, '14:30', '–15:30', '⚖️ 밸런스 게임 & 🏆 2026 미니 어워즈'],
-  [930, 975, '15:30', '–16:15', '🎯 연말 경품 퀴즈 & 경품 증정'],
-  [975, 1050, '16:15', '–17:30', '🎁 1:1 선물 교환식 & 자유 토크'],
-  [1050, 1080, '17:30', '–18:00', '단체 사진 · 정리']
+  ['13:00', '도착 · 케이크 · 자기소개'],
+  ['13:30', '모루인형 만들기 (바리 님)'],
+  ['14:30', '밸런스 게임 · 미니 어워즈'],
+  ['15:30', '경품 퀴즈 · 경품 증정'],
+  ['16:15', '1:1 선물 교환 · 자유 토크'],
+  ['17:30', '단체 사진 · 정리']
 ];
-const TABS = [['intro', '🎤', '자기소개'], ['bal', '⚖️', '밸런스'], ['award', '🏆', '어워즈'], ['quiz', '🎯', '경품퀴즈']];
+const TABS = [['intro', '자기소개'], ['bal', '밸런스'], ['award', '어워즈'], ['quiz', '퀴즈'], ['step', '순서']];
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
 // ---------- 상태 ----------
 let code = null, me = null, data = null, online = true, busy = 0, actSeq = 0;
@@ -208,7 +235,7 @@ async function refresh() {
     online = true;
     // 요청 도중에 버튼을 눌렀다면 이 응답은 옛 상태라 버린다
     if (busy || seq !== actSeq) return;
-    if (!r.ok) { if (r.error === '모르는 코드예요') logout(r.error); return; }
+    if (!r.ok) { if (r.error === '모르는 코드예요') logout('없는 닉네임이에요'); return; }
     me = r.me; data = r.data; render();
   } catch (e) { online = false; render(); }
 }
@@ -224,11 +251,11 @@ function act(action, extra = {}) {
     try {
       const r = await api(action, extra);
       if (!r.ok) { toast(r.error || '실패했어요'); actSeq++; } // 실패하면 서버 상태로 되돌린다
-      if (r.winners) toast(r.winners.length ? `🎉 정답자 +1점: ${r.winners.join(', ')}` : '정답자가 없어요 😇');
+      if (r.winners) toast(r.winners.length ? `정답 +1 · ${r.winners.join(', ')}` : '정답자 없음');
       // 대기 중인 요청이 더 없을 때만 서버 상태로 맞춘다 (중간 응답이 낙관적 화면을 덮지 않게)
       if (r.data && busy === 1 && (seq === actSeq || !r.ok)) { data = r.data; me = r.me; }
     } catch (e) {
-      toast('저장이 안 됐어요. 다시 눌러주세요');
+      toast('저장 안 됨. 다시 눌러주세요');
       actSeq++;
     } finally {
       busy--;
@@ -257,7 +284,7 @@ function applyLocal(action, x) {
     c.n++; c.who.push(me.name);
   } else if (action === 'score') {
     const m = data.members.find(m => m.name === x.name);
-    if (m) m.score += x.delta > 0 ? 1 : -1;
+    if (m) m.score += 1;
   } else if (action === 'intro') {
     const m = data.members.find(m => m.name === x.name);
     if (m) m.intro = !m.intro;
@@ -265,6 +292,8 @@ function applyLocal(action, x) {
     st.quiz = x.index;
   } else if (action === 'balGo') {
     st.bal = x.index;
+  } else if (action === 'stepGo') {
+    st.step = x.index;
   } else if (action === 'awardReveal') {
     st.awardRevealed[x.id] = true;
   }
@@ -290,12 +319,11 @@ const jsq = s => esc(JSON.stringify(String(s)));
 function renderGate(msg) {
   document.getElementById('app').innerHTML = `
     <div class="gate">
-      <div style="font-size:40px">🎟️</div>
-      <h2 style="margin:8px 0 4px">이력서방 연말 모임</h2>
-      <div style="color:var(--mute);font-size:14px">내 닉네임을 입력하면 내 계정으로 들어가요.</div>
-      ${msg ? `<div style="color:#fca5a5;margin-top:10px;font-size:13px">${esc(msg)}</div>` : ''}
-      <input id="codeIn" maxlength="20" autocomplete="off" placeholder="닉네임 (예: 코헤)">
-      <button onclick="enter()">입장하기</button>
+      <div class="meta">12.19 토 · 갤러리소연카페</div>
+      <h1>이력서방 연말 모임</h1>
+      <input id="codeIn" maxlength="20" autocomplete="off" placeholder="닉네임">
+      ${msg ? `<div class="err">${esc(msg)}</div>` : ''}
+      <button class="btn primary" onclick="enter()">입장</button>
     </div>`;
   const i = document.getElementById('codeIn');
   i.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) enter(); }); // 한글 조합 중 Enter 무시
@@ -307,45 +335,43 @@ async function enter() {
   code = v;
   const r = await api('state').catch(() => null);
   if (r && r.ok) { localStorage.setItem('code', v); me = r.me; data = r.data; render(); }
-  else { code = null; renderGate(r ? r.error : '연결에 실패했어요'); }
+  else { code = null; renderGate(r ? '없는 닉네임이에요' : '연결 실패'); }
 }
+
+const stepIndex = () => Math.min(Math.max(data.state.step || 0, 0), TIMELINE.length - 1);
 
 function render() {
   if (!me || !data) return;
   const y = window.scrollY;
   const top = Math.max(...data.members.map(m => m.score));
+  const cur = TIMELINE[stepIndex()];
   document.getElementById('app').innerHTML = `
   <div class="wrap">
-    <header class="curtain">
-      <div class="date">2026. 12. 19. SAT · 13:00–18:00</div>
-      <h1>이력서방 연말 모임 <em>진행판</em></h1>
-      <div class="sub">갤러리소연카페 · 드레스코드 <b style="color:var(--gold)">RED &amp; BLACK</b> · 7명</div>
-      <div class="me"><span class="sync ${online ? '' : 'off'}"></span><b>${esc(me.name)}</b> 님 ${me.host ? '<span class="badge">진행자</span>' : ''}</div>
+    <header class="top">
+      <div>
+        <div class="meta">12.19 토 13:00–18:00 · 갤러리소연카페</div>
+        <h1>이력서방 연말 모임</h1>
+      </div>
+      <div class="who">${online ? '' : '<span class="off" title="연결 끊김"></span>'}<b>${esc(me.name)}</b>${me.host ? '<span class="tag">진행</span>' : ''}</div>
     </header>
 
-    <section class="card">
-      <div class="head"><h2>🏆 경품 점수판</h2><small>${me.host ? '이름 탭하면 +1' : '퀴즈 정답 맞히면 +1'}</small></div>
-      <div class="scores">
-        ${data.members.map(m => `
-          <${me.host ? 'button' : 'div'} class="sc ${top > 0 && m.score === top ? 'lead' : ''}" ${me.host ? `onclick="act('score',{name:${jsq(m.name)},delta:1})"` : ''}>
-            <div class="n">${esc(m.name)}</div>
-            <div class="v">${m.score}</div>
-          </${me.host ? 'button' : 'div'}>`).join('')}
-      </div>
-    </section>
+    <div class="now-strip"><span class="k">지금</span><span>${esc(cur[1])}</span></div>
+
+    <div class="scores num">
+      ${data.members.map(m => {
+        const tag = me.host ? 'button' : 'div';
+        const click = me.host ? `onclick="act('score',{name:${jsq(m.name)},delta:1})"` : '';
+        return `<${tag} class="sc ${top > 0 && m.score === top ? 'lead' : ''}" ${click}><span class="n">${esc(m.name)}</span><span class="v">${m.score}</span></${tag}>`;
+      }).join('')}
+    </div>
 
     <nav class="tabs">
-      ${TABS.map(([k, ic, label]) => `<button class="${tab === k ? 'on' : ''}" onclick="setTab('${k}')"><span>${ic}</span>${label}</button>`).join('')}
+      ${TABS.map(([k, label]) => `<button class="${tab === k ? 'on' : ''}" onclick="setTab('${k}')">${label}</button>`).join('')}
     </nav>
 
-    <section>${({ intro: vIntro, bal: vBal, award: vAward, quiz: vQuiz })[tab]()}</section>
+    ${({ intro: vIntro, bal: vBal, award: vAward, quiz: vQuiz, step: vStep })[tab]()}
 
-    <section class="card">
-      <div class="head"><h2>⏰ 오늘의 타임라인</h2><small>지금 진행 중인 순서에 표시</small></div>
-      ${vTimeline()}
-    </section>
-
-    ${me.host ? `<div class="foot"><button onclick="if(confirm('점수·투표·퀴즈 기록을 모두 지울까요?')) act('reset')">전체 기록 초기화</button></div>` : ''}
+    ${me.host ? `<button class="reset" onclick="if(confirm('점수·투표·퀴즈 기록을 모두 지울까요?')) act('reset')">기록 초기화</button>` : ''}
   </div>`;
   window.scrollTo(0, y);
 }
@@ -354,44 +380,43 @@ function setTab(k) { tab = k; localStorage.setItem('tab', k); render(); }
 
 function vIntro() {
   const done = data.members.filter(m => m.intro).length;
-  return `<div class="card">
-    <div class="head"><h2>👋 30초 자기소개</h2><small>돌아가며 한 명씩</small></div>
-    ${INTRO.map((q, i) => `<div class="q"><i>0${i + 1}</i>${esc(q)}</div>`).join('')}
-    <div class="head" style="margin:14px 0 0"><small>✅ 자기소개 완료 ${me.host ? '(눌러서 체크)' : ''}</small><small>${done} / 7명</small></div>
+  return `<section class="sec">
+    <div class="sec-head"><h2>30초 자기소개</h2><span class="num">${done}/7</span></div>
+    <div class="list">${INTRO.map((q, i) => `<div class="row"><i class="num">${i + 1}</i><span>${esc(q)}</span></div>`).join('')}</div>
     <div class="chips">
-      ${data.members.map(m => `<button class="chip ${m.intro ? 'on' : ''}" ${me.host ? `onclick="act('intro',{name:${jsq(m.name)}})"` : 'disabled style="opacity:1"'}>${esc(m.name)}</button>`).join('')}
+      ${data.members.map(m => me.host
+        ? `<button class="chip ${m.intro ? 'on' : ''}" onclick="act('intro',{name:${jsq(m.name)}})">${m.intro ? CHECK : ''}${esc(m.name)}</button>`
+        : `<div class="chip ${m.intro ? 'on' : ''}">${m.intro ? CHECK : ''}${esc(m.name)}</div>`).join('')}
     </div>
-  </div>`;
+  </section>`;
 }
 
 function vBal() {
-  // 진행자가 넘기는 현재 문제 하나만 보여준다
+  // 진행자가 넘기는 현재 문제 하나만
   const i = Math.min(Math.max(data.state.bal || 0, 0), BALANCE.length - 1);
   const [a, b] = BALANCE[i];
   const k = 'bal:' + i, t = data.tally[k] || {}, n = data.voters[k] || 0, mine = data.mine[k];
   const opt = (key, label) => {
     const c = t[key] || { n: 0, who: [] }, pct = n ? Math.round(c.n / n * 100) : 0;
-    return `<button class="opt ${mine === key ? 'mine' : ''}" onclick="act('vote',{key:'${k}',choice:'${key}'})" style="padding:20px 12px;font-size:16px">
-      <span class="bar" style="width:${mine ? pct : 0}%"></span>
+    return `<button class="opt big ${mine === key ? 'mine' : ''}" onclick="act('vote',{key:'${k}',choice:'${key}'})">
+      <span class="fill" style="width:${mine ? pct : 0}%"></span>
       <span>${esc(label)}</span>
-      <span class="cnt">${mine ? `${c.n}명 ${pct}% ${c.who.length ? '· ' + c.who.map(esc).join(', ') : ''}` : '&nbsp;'}</span>
+      ${mine ? `<span class="sub num">${c.n}명 · ${pct}%</span>${c.who.length ? `<span class="sub">${c.who.map(esc).join(', ')}</span>` : ''}` : ''}
     </button>`;
   };
-  return `<div class="card quiz">
-    <div class="head"><h2>⚖️ ${i + 1} / ${BALANCE.length}</h2><small>${n} / 7명 투표</small></div>
-    <div class="qq">${esc(a)}<br><span style="color:var(--gold);font-size:14px">vs</span><br>${esc(b)}</div>
-    <div class="ab">${opt('a', a)}${opt('b', b)}</div>
-    <div class="meta" style="justify-content:center">${mine ? '다시 누르면 바꿀 수 있어요' : '골라야 결과가 보여요'}</div>
-    ${me.host ? `<div class="host">
-      <button onclick="act('balGo',{index:${i - 1}})" ${i <= 0 ? 'disabled' : ''}>◀ 이전</button>
-      <button class="go" onclick="act('balGo',{index:${i + 1}})" ${i >= BALANCE.length - 1 ? 'disabled' : ''}>다음 ▶</button>
+  return `<section class="sec">
+    <div class="sec-head"><h2>밸런스 게임</h2><span class="num">${i + 1}/${BALANCE.length} · ${n}명 투표</span></div>
+    <div class="opts two">${opt('a', a)}${opt('b', b)}</div>
+    ${me.host ? `<div class="ctl">
+      <button class="btn" onclick="act('balGo',{index:${i - 1}})" ${i <= 0 ? 'disabled' : ''}>이전</button>
+      <button class="btn primary" onclick="act('balGo',{index:${i + 1}})" ${i >= BALANCE.length - 1 ? 'disabled' : ''}>다음</button>
     </div>` : ''}
-  </div>`;
+  </section>`;
 }
 
 function vAward() {
-  return `<div class="card">
-    <div class="head"><h2>🏆 2026 미니 어워즈</h2><small>${me.host ? '진행자 화면: 누가 누구 뽑았는지 보여요' : '1인 1표 · 누가 누구 뽑았는지는 비밀'}</small></div>
+  return `<section class="sec">
+    <div class="sec-head"><h2>2026 미니 어워즈</h2><span>1인 1표</span></div>
     ${AWARDS.map(aw => {
       const k = 'award:' + aw.id, n = data.voters[k] || 0, mine = data.mine[k];
       const open = data.state.awardRevealed[aw.id], t = data.tally[k] || {};
@@ -399,63 +424,75 @@ function vAward() {
       if (open) {
         const rows = Object.entries(t).sort((x, y) => y[1].n - x[1].n);
         const best = rows.length ? rows[0][1].n : 0;
-        body = `<div class="rank">${rows.map(([name, c]) => `<div><span>${c.n === best ? '👑 ' : ''}${esc(name)}</span><span>${c.n}표${me.host && c.who.length ? ' · ' + c.who.map(esc).join(', ') : ''}</span></div>`).join('') || '<div>표가 없어요</div>'}</div>`;
+        body = rows.length
+          ? `<div class="rank num">${rows.map(([name, c]) => `<div class="${c.n === best ? 'win' : ''}"><span>${esc(name)}</span><span>${c.n}표${me.host && c.who.length ? ' · ' + c.who.map(esc).join(', ') : ''}</span></div>`).join('')}</div>`
+          : `<div class="foot">표 없음</div>`;
       } else {
         body = `<div class="people">${data.members.map(m => {
           const c = t[m.name];
-          return `<button class="opt ${mine === m.name ? 'mine' : ''}" onclick="act('vote',{key:'${k}',choice:${jsq(m.name)}})">${esc(m.name)}${me.host && c ? `<span class="cnt">${c.n}표 ← ${c.who.map(esc).join(', ')}</span>` : ''}</button>`;
+          return `<button class="opt ${mine === m.name ? 'mine' : ''}" onclick="act('vote',{key:'${k}',choice:${jsq(m.name)}})"><span>${esc(m.name)}</span>${me.host && c ? `<span class="sub num">${c.n} · ${c.who.map(esc).join(', ')}</span>` : ''}</button>`;
         }).join('')}</div>`;
       }
-      return `<div class="item">
+      return `<div class="card">
         <div class="t">${esc(aw.name)}</div><div class="s">${esc(aw.sub)}</div>
         ${body}
-        <div class="meta"><span>${open ? '🎉 발표 완료' : mine ? `내 선택: ${esc(mine)}` : '한 명을 골라주세요'}</span><span>${n} / 7명 투표</span></div>
-        ${me.host && !open ? `<div class="host"><button class="gold" onclick="act('awardReveal',{id:'${aw.id}'})">결과 발표</button></div>` : ''}
+        <div class="foot"><span>${open ? '발표 완료' : ''}</span><span class="num">${n}/7 투표</span></div>
+        ${me.host && !open ? `<button class="btn" onclick="act('awardReveal',{id:'${aw.id}'})">발표</button>` : ''}
       </div>`;
     }).join('')}
-  </div>`;
+  </section>`;
 }
 
 function vQuiz() {
   const cur = data.state.quiz;
   if (cur < 0) {
-    return `<div class="card quiz"><div class="head"><h2>🎯 연말 경품 퀴즈</h2><small>${QUIZ.length}문제 · 맞히면 +1점</small></div>
-      <div class="empty">진행자가 문제를 열면 여기에 떠요.<br>각자 폰으로 답을 고르면 돼요.</div>
-      ${me.host ? `<div class="host"><button class="go" onclick="act('quizGo',{index:0})">1번 문제 열기</button></div>` : ''}</div>`;
+    return `<section class="sec">
+      <div class="sec-head"><h2>경품 퀴즈</h2><span class="num">${QUIZ.length}문제</span></div>
+      <div class="empty">진행자가 문제를 열면 시작해요</div>
+      ${me.host ? `<button class="btn primary" onclick="act('quizGo',{index:0})">1번 열기</button>` : ''}
+    </section>`;
   }
   const q = QUIZ[cur], k = 'quiz:' + cur, mine = data.mine[k], n = data.voters[k] || 0;
   const revealed = !!data.state.quizRevealed[cur], ans = data.quizAns[cur], t = data.tally[k] || {};
-  return `<div class="card quiz">
-    <div class="head"><h2>🎯 ${cur + 1} / ${QUIZ.length}</h2><small>${n} / 7명 답함</small></div>
-    <span class="cat">${esc(q.cat)}</span>
-    <div class="qq">${esc(q.q)}</div>
-    <div class="ab">
+  return `<section class="sec">
+    <div class="sec-head"><h2>경품 퀴즈</h2><span class="num">${cur + 1}/${QUIZ.length} · ${n}명 답함</span></div>
+    <div class="q-cat">${esc(q.cat)}</div>
+    <div class="q-text">${esc(q.q)}</div>
+    <div class="opts">
       ${q.opts.map((o, i) => {
         const c = t[i];
-        const cls = [mine === String(i) ? 'mine' : '', revealed && ans && ans.a === i ? 'right' : '', revealed && ans && ans.a !== i ? 'wrong' : ''].join(' ');
-        const showCnt = revealed || me.host;
-        return `<button class="opt ${cls}" ${revealed ? 'disabled style="opacity:1"' : `onclick="act('vote',{key:'${k}',choice:'${i}'})"`}>
-          <span>${'ABCD'[i]}. ${esc(o)}</span>
-          ${showCnt && c ? `<span class="cnt">${c.n}명 · ${c.who.map(esc).join(', ')}</span>` : ''}
-          ${me.host && !revealed && ans && ans.a === i ? `<span class="cnt" style="color:#86efac">← 정답 (진행자만 보임)</span>` : ''}
+        const right = revealed && ans && ans.a === i;
+        const cls = [mine === String(i) ? 'mine' : '', right ? 'right' : ''].join(' ');
+        const who = (revealed || me.host) && c ? `<span class="sub">${c.n}명 · ${c.who.map(esc).join(', ')}</span>` : '';
+        const hostHint = me.host && !revealed && ans && ans.a === i ? `<span class="sub" style="color:var(--positive)">정답</span>` : '';
+        return `<button class="opt ${cls}" ${revealed ? 'disabled' : `onclick="act('vote',{key:'${k}',choice:'${i}'})"`}>
+          <span>${'ABCD'[i]}. ${esc(o)}</span>${who}${hostHint}
         </button>`;
       }).join('')}
     </div>
-    ${revealed && ans ? `<div class="ex">✅ 정답 ${'ABCD'[ans.a]} · ${esc(ans.ex)}</div>` : mine ? `<div class="meta" style="justify-content:center">답 제출 완료 · 공개 전까지 바꿀 수 있어요</div>` : ''}
-    ${me.host ? `<div class="host">
-      <button onclick="act('quizGo',{index:${cur - 1}})" ${cur <= 0 ? 'disabled' : ''}>◀ 이전</button>
-      ${revealed ? '' : `<button class="gold" onclick="act('quizReveal')">정답 공개 +1점</button>`}
-      <button class="go" onclick="act('quizGo',{index:${cur + 1}})" ${cur >= QUIZ.length - 1 ? 'disabled' : ''}>다음 ▶</button>
+    ${revealed && ans ? `<div class="ex">${esc(ans.ex)}</div>` : ''}
+    ${me.host ? `<div class="ctl">
+      <button class="btn" onclick="act('quizGo',{index:${cur - 1}})" ${cur <= 0 ? 'disabled' : ''}>이전</button>
+      ${revealed
+        ? `<button class="btn primary" onclick="act('quizGo',{index:${cur + 1}})" ${cur >= QUIZ.length - 1 ? 'disabled' : ''}>다음</button>`
+        : `<button class="btn primary" onclick="act('quizReveal')">정답 공개</button>`}
     </div>` : ''}
-  </div>`;
+  </section>`;
 }
 
-function vTimeline() {
-  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
-  return TIMELINE.map(([s, e, tm, sub, title]) => {
-    const cls = now >= s && now < e ? 'now' : now >= e ? 'done' : '';
-    return `<div class="tl ${cls}"><div class="tm">${tm}<small>${sub}</small></div><div class="tt">${title}</div>${cls === 'now' ? '<span class="nowb">지금</span>' : ''}</div>`;
-  }).join('');
+function vStep() {
+  const cur = stepIndex();
+  return `<section class="sec">
+    <div class="sec-head"><h2>진행 순서</h2></div>
+    <div class="list">
+      ${TIMELINE.map(([tm, title], i) => {
+        const cls = i === cur ? 'cur' : i < cur ? 'done' : '';
+        const tag = me.host ? 'button' : 'div';
+        const click = me.host ? `onclick="act('stepGo',{index:${i}})"` : '';
+        return `<${tag} class="step ${cls}" ${click}><span class="tm num">${tm}</span><span>${esc(title)}</span><span class="k">${i === cur ? '지금' : ''}</span></${tag}>`;
+      }).join('')}
+    </div>
+  </section>`;
 }
 
 // ---------- 시작 ----------

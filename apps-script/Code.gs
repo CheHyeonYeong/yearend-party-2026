@@ -60,7 +60,7 @@ function newCode_() {
 }
 
 function emptyState_() {
-  return { quiz: -1, bal: 0, quizRevealed: {}, awardRevealed: {} };
+  return { quiz: -1, bal: 0, step: 0, quizRevealed: {}, awardRevealed: {} };
 }
 
 // ---------- HTTP ----------
@@ -80,6 +80,7 @@ function doPost(e) {
     if (!me.host) return json_({ ok: false, error: '진행자만 할 수 있어요' });
     if (a === 'score') return json_(withLock_(function () { return score_(req.name, req.delta); }, me));
     if (a === 'intro') return json_(withLock_(function () { return intro_(req.name); }, me));
+    if (a === 'stepGo') return json_(withLock_(function () { return stepGo_(req.index); }, me));
     if (a === 'balGo') return json_(withLock_(function () { return balGo_(req.index); }, me));
     if (a === 'quizGo') return json_(withLock_(function () { return quizGo_(req.index); }, me));
     if (a === 'quizReveal') return json_(withLock_(function () { return quizReveal_(); }, me));
@@ -244,6 +245,17 @@ function quizGo_(index) {
   var i = Number(index);
   if (isNaN(i) || i !== Math.floor(i) || i < -1 || i >= QUIZ_ANSWERS.length) return { ok: false, error: '없는 문제' };
   st.quiz = i;
+  saveState_(st);
+  return {};
+}
+
+var STEP_COUNT = 6; // index.html의 TIMELINE 칸 수
+
+function stepGo_(index) {
+  var st = snapshot_().state;
+  var i = Number(index);
+  if (isNaN(i) || i !== Math.floor(i) || i < 0 || i >= STEP_COUNT) return { ok: false, error: '없는 순서' };
+  st.step = i;
   saveState_(st);
   return {};
 }
