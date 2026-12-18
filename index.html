@@ -227,8 +227,10 @@ async function api(action, extra = {}) {
   return res.json();
 }
 
+let polling = false;
 async function refresh() {
-  if (!code || busy) return;
+  if (!code || busy || polling) return; // 새로고침이 겹치면 늦게 온 옛 응답이 새 화면을 덮을 수 있다
+  polling = true;
   const seq = actSeq;
   try {
     const r = await api('state');
@@ -238,31 +240,47 @@ async function refresh() {
     if (!r.ok) { if (r.error === '모르는 코드예요') logout('없는 닉네임이에요'); return; }
     me = r.me; data = r.data; render();
   } catch (e) { online = false; render(); }
+  finally { polling = false; }
 }
 
-// 누르면 화면부터 바로 바꾸고(낙관적 갱신) 서버 저장은 뒤에서 순서대로 보낸다
-let queue = Promise.resolve();
+// 누르면 화면부터 바로 바꾸고(낙관적 갱신) 서버 저장은 뒤에서 한 번에 하나씩 보낸다.
+// 기다리는 동안 연달아 누른 건 묶는다: 넘기기는 마지막 것만, 같은 사람 점수는 더해서, 같은 항목 투표는 마지막 선택만.
+const NAV = ['stepGo', 'balGo', 'quizGo'];
+let pending = [], sending = false;
 function act(action, extra = {}) {
   applyLocal(action, extra);
   render();
-  busy++;
-  const seq = ++actSeq;
-  queue = queue.then(async () => {
+  actSeq++;
+  const last = pending[pending.length - 1];
+  if (last && last.action === action && NAV.includes(action)) last.extra = extra;
+  else if (last && last.action === 'score' && action === 'score' && last.extra.name === extra.name && last.extra.delta < 20) last.extra.delta += 1;
+  else if (action === 'vote' && pending.some(p => p.action === 'vote' && p.extra.key === extra.key)) pending.find(p => p.action === 'vote' && p.extra.key === extra.key).extra = extra;
+  else pending.push({ action, extra: { ...extra } });
+  busy = pending.length + (sending ? 1 : 0);
+  if (!sending) flush();
+}
+
+async function flush() {
+  sending = true;
+  let failed = false;
+  while (pending.length) {
+    const { action, extra } = pending.shift();
+    busy = pending.length + 1;
     try {
       const r = await api(action, extra);
-      if (!r.ok) { toast(r.error || '실패했어요'); actSeq++; } // 실패하면 서버 상태로 되돌린다
+      if (!r.ok) { toast(r.error || '실패했어요'); failed = true; }
       if (r.winners) toast(r.winners.length ? `정답 +1 · ${r.winners.join(', ')}` : '정답자 없음');
-      // 대기 중인 요청이 더 없을 때만 서버 상태로 맞춘다 (중간 응답이 낙관적 화면을 덮지 않게)
-      if (r.data && busy === 1 && (seq === actSeq || !r.ok)) { data = r.data; me = r.me; }
+      // 더 보낼 게 없을 때만 서버 상태로 맞춘다 (중간 응답이 낙관적 화면을 덮지 않게)
+      if (r.data && !pending.length && !failed) { data = r.data; me = r.me; }
     } catch (e) {
       toast('저장 안 됨. 다시 눌러주세요');
-      actSeq++;
-    } finally {
-      busy--;
-      render();
-      if (!busy && seq !== actSeq) refresh();
+      failed = true;
     }
-  });
+  }
+  sending = false;
+  busy = 0;
+  render();
+  if (failed) refresh(); // 실패하면 서버 상태로 되돌린다
 }
 
 function applyLocal(action, x) {
@@ -497,7 +515,7 @@ function vStep() {
 
 // ---------- 시작 ----------
 if (code) refresh(); else renderGate();
-setInterval(() => { if (!document.hidden) refresh(); }, 3000);
+setInterval(() => { if (!document.hidden) refresh(); }, 1500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 </script>
 </body>

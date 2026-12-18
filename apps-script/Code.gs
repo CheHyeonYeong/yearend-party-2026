@@ -101,11 +101,11 @@ function withLock_(fn, me) {
   lock.waitLock(10000);
   var cache = CacheService.getScriptCache();
   try {
-    // 쓰기 함수가 2초 캐시의 옛 상태를 읽고 덮어쓰지 않도록 먼저 비운다
+    // 쓰기 함수는 캐시가 아니라 시트의 최신 값을 읽는다
     cache.remove('snap');
     var r = fn() || {};
-    SpreadsheetApp.flush();
-    cache.remove('snap');
+    // 쓴 직후 시트를 다시 읽어 캐시에 넣어 두면, 다른 사람들의 새로고침은 시트 대신 캐시를 읽는다
+    cache.put('snap', JSON.stringify(readSheets_()), SNAP_TTL);
     if (r.ok === undefined) r.ok = true;
     r.me = me;
     r.data = view_(me);
@@ -125,6 +125,15 @@ function snapshot_() {
   var cache = CacheService.getScriptCache();
   var hit = cache.get('snap');
   if (hit) return JSON.parse(hit);
+  var snap = readSheets_();
+  cache.put('snap', JSON.stringify(snap), SNAP_TTL);
+  return snap;
+}
+
+// 시트를 직접 고쳤다면 최대 SNAP_TTL초 뒤에 화면에 반영된다
+var SNAP_TTL = 30;
+
+function readSheets_() {
   var m = sheet_('members').getDataRange().getValues().slice(1);
   var v = sheet_('votes').getDataRange().getValues().slice(1);
   var st = sheet_('state').getRange('A1').getValue();
@@ -135,7 +144,6 @@ function snapshot_() {
     votes: v.filter(function (r) { return r[0] !== ''; }).map(function (r) { return { key: String(r[0]), name: String(r[1]), choice: String(r[2]) }; }),
     state: st ? JSON.parse(st) : emptyState_()
   };
-  cache.put('snap', JSON.stringify(snap), 2);
   return snap;
 }
 
@@ -223,8 +231,10 @@ function score_(name, delta) {
   var row = memberRow_(String(name));
   if (row < 0) return { ok: false, error: '없는 사람' };
   var cell = sheet_('members').getRange(row, 4);
-  if (Number(delta) !== 1) return { ok: false, error: '점수는 +1만 돼요' };
-  cell.setValue((Number(cell.getValue()) || 0) + 1);
+  // 연달아 탭한 건 화면에서 묶어 한 번에 보낸다 (+1 ~ +20)
+  var d = Number(delta);
+  if (isNaN(d) || d !== Math.floor(d) || d < 1 || d > 20) return { ok: false, error: '점수는 올리기만 돼요' };
+  cell.setValue((Number(cell.getValue()) || 0) + d);
   return {};
 }
 
